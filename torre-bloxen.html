@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Torre Bloxen</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(circle at 50% 20%, #25205a, #07060f 70%); color: #f4f4ff;
+         font-family: "Fredoka", system-ui, sans-serif; height: 100vh; height: 100dvh;
+         display: flex; justify-content: center; overflow: hidden; user-select: none; }
+  #jogo { position: relative; width: 100%; max-width: 440px; height: 100%; box-shadow: 0 0 80px #0009; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+  #placar { position: absolute; top: 22px; width: 100%; text-align: center; font-size: 72px;
+            font-weight: 700; text-shadow: 0 5px 0 #0005; pointer-events: none; }
+  #placar.pulo { animation: pulo .25s; }
+  @keyframes pulo { 50% { transform: scale(1.25); } }
+  #combo { position: absolute; top: 112px; width: 100%; text-align: center; font-size: 22px;
+           font-weight: 700; color: #ffe066; text-shadow: 0 3px 0 #0006; pointer-events: none; }
+  #som { color: #fff; display: grid; place-items: center; position: absolute; top: 12px; right: 12px; z-index: 2; width: 42px; height: 42px;
+         border-radius: 50%; border: 1px solid #fff3; background: #0006; font-size: 18px; cursor: pointer; }
+  #menu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+          gap: 12px; padding: 28px 20px; overflow-y: auto; background: #0a0820b8;
+          backdrop-filter: blur(6px); animation: entra .35s ease-out; }
+  #menu[hidden] { display: none; }
+  @keyframes entra { from { opacity: 0; transform: translateY(14px); } }
+  #logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
+  .sobre { font-size: 15px; letter-spacing: 12px; margin-right: -12px; color: #9fb4ff; }
+  h1 { font-size: 52px; line-height: 1; letter-spacing: 4px;
+       background: linear-gradient(#fff 30%, #7fe9ff); -webkit-background-clip: text;
+       background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px #00c8ff66); }
+  svg.ic { width: 20px; height: 20px; vertical-align: -4px; fill: none; stroke: currentColor;
+           stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .medalha { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+             color: #1a1200; font-size: 12px; font-weight: 700; }
+  #zona { position: absolute; top: 148px; width: 100%; text-align: center; letter-spacing: 5px;
+          font-size: 14px; pointer-events: none; opacity: 0; }
+  #zona.mostrar { animation: zona 2.2s; }
+  @keyframes zona { 15%, 75% { opacity: 1; } }
+  #dica { text-align: center; opacity: .85; }
+  input, #jogar { font: inherit; width: 100%; max-width: 320px; padding: 14px; border-radius: 16px;
+                  text-align: center; flex-shrink: 0; }
+  input { background: #ffffff14; color: #fff; border: 2px solid #ffffff2e; outline: none; }
+  input:focus { border-color: #00ffaa; }
+  #jogar { background: linear-gradient(#3dffc0, #00d98f); color: #04291c; border: 0; font-size: 22px;
+           font-weight: 700; text-transform: uppercase; box-shadow: 0 6px 0 #00855a; cursor: pointer; }
+  #jogar:active { transform: translateY(5px); box-shadow: 0 1px 0 #00855a; }
+  #jogar:disabled { opacity: .5; }
+  #status { min-height: 20px; text-align: center; font-size: 15px; color: #ffe066; }
+  .cartao { width: 100%; max-width: 320px; background: #ffffff10; border: 1px solid #ffffff1f;
+            border-radius: 20px; padding: 12px; }
+  h3 { text-align: center; margin-bottom: 6px; }
+  ol { list-style: none; font-size: 15px; }
+  li { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; }
+  li:nth-child(odd) { background: #ffffff0a; }
+  li span:first-child { width: 30px; }
+  li span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li span:last-child { font-weight: 700; }
+  li.eu { background: #00ffaa33; outline: 1px solid #00ffaa; }
+  #menu { background: linear-gradient(#0b1668, #1a2fb8 60%, #2a1a78); backdrop-filter: none; padding-top: 0; }
+  #capa { width: 100%; max-width: 380px; flex-shrink: 0; margin-top: 64px;
+          border-radius: 18px; border: 3px solid #3fa9ff; box-shadow: 0 0 22px #2f8cff88; }
+  #som { background: #0b1253cc; border: 3px solid #fff; }
+  input { background: #0b1253; border: 3px solid #3fa9ff; }
+  input:focus { border-color: #ffd21f; }
+  #jogar { background: linear-gradient(#ffe23a, #ff9d00); color: #fff; border: 3px solid #17123a;
+           box-shadow: 0 6px 0 #17123a; text-shadow: 0 2px 0 #9a4b00; font-size: 26px; }
+  #jogar:active { box-shadow: 0 1px 0 #17123a; }
+  .cartao { background: #0b1253; border: 3px solid #3fa9ff; box-shadow: 0 0 22px #2f8cff88; }
+  h3 { color: #ffd21f; }
+  #placar, #combo, #zona { -webkit-text-stroke: 8px #17123a; paint-order: stroke fill; font-weight: 700; }
+  #zona { -webkit-text-stroke-width: 5px; }
+  #menu { padding-top: 68px; }
+  #dica:empty { display: none; }
+  #menu { background: linear-gradient(#070d4acc, #1521808c 55%, #1a126f40); padding: 66px 22px 28px; gap: 14px; }
+  #menu > * { flex-shrink: 0; }
+  .titulo { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 8px;
+            animation: flutua 3s ease-in-out infinite; }
+  @keyframes flutua { 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .titulo { animation: none; } }
+  .t1 { font-size: 58px; line-height: 1; font-weight: 700; letter-spacing: 6px; color: #ffd21f;
+        -webkit-text-stroke: 10px #17123a; paint-order: stroke fill; text-shadow: 0 7px 0 #17123a; }
+  .t2 { display: flex; gap: 4px; }
+  .t2 i { display: grid; place-items: center; width: 49px; height: 56px; position: relative; font-style: normal;
+          font-size: 36px; font-weight: 700; color: #fff; background: var(--c); border: 3px solid #17123a;
+          border-radius: 10px; text-shadow: 0 3px 0 #0006;
+          box-shadow: inset 0 5px 0 #ffffff66, inset 0 -7px 0 #0003, 0 6px 0 #17123a; }
+  .t2 i::before { content: ""; position: absolute; top: -10px; width: 24px; height: 7px; background: var(--c);
+                  border: 3px solid #17123a; border-bottom: 0; border-radius: 6px 6px 0 0; box-sizing: content-box; }
+  .t2 i:nth-child(odd) { transform: rotate(-4deg); }
+  .t2 i:nth-child(even) { transform: rotate(4deg); }
+  input { padding: 12px; border-radius: 999px; }
+  #jogar { border-radius: 999px; font-size: 30px; letter-spacing: 3px; padding: 15px; }
+  #status:empty, #dica:empty { display: none; }
+  .cartao { padding: 0 8px 8px; overflow: hidden; margin-top: 8px; background: #0b1253f2; }
+  .cartao h3 { margin: 0 -8px 8px; padding: 10px; background: #3fa9ff; color: #fff;
+               text-shadow: 0 2px 0 #17123a; }
+  .cartao h3 svg { color: #ffd45a !important; }
+  li { align-items: center; }
+  #jogo:has(#menu:not([hidden])) :is(#placar, #combo, #zona) { visibility: hidden; }
+</style>
+</head>
+<body>
+<div id="jogo">
+  <canvas id="tela"></canvas>
+  <div id="placar">0</div>
+  <div id="combo"></div>
+  <div id="zona"></div>
+  <button id="som" aria-label="Ligar ou desligar o som"></button>
+  <div id="menu">
+    <div class="titulo" role="img" aria-label="Torre Bloxen">
+      <span class="t1" aria-hidden="true">TORRE</span>
+      <span class="t2" aria-hidden="true"><i style="--c:#ff3d68">B</i><i style="--c:#ff7a1a">L</i><i style="--c:#ffc41f">O</i><i style="--c:#38c916">X</i><i style="--c:#12b6dc">E</i><i style="--c:#8a45f5">N</i></span>
+    </div>
+    <p id="dica"></p>
+    <input id="nome" maxlength="24" placeholder="Seu nome" autocomplete="off">
+    <button id="jogar">Jogar</button>
+    <div id="status"></div>
+    <div class="cartao">
+      <h3><svg class="ic" viewBox="0 0 24 24" style="color:#ffd45a"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v5M8 20h8"/></svg> Ranking global</h3>
+      <ol id="ranking"></ol>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== API BLOXEN =====
+const API = "https://bloxen.com.br/v1/leaderboards/global";
+const CHAVE = "bx_pub_3a94d85e89c2afc8c23883bd48342973";
+
+const ERROS = {
+  dados_invalidos: "Nome ou pontuação inválidos.",
+  chave_invalida: "Chave da API inválida.",
+  jogador_banido: "Este jogador foi banido.",
+  placar_inativo: "O placar está desativado.",
+  pontuacao_fora_do_limite: "Pontuação acima do limite do placar.",
+  muitos_envios: "Muitos envios. Espere alguns segundos.",
+  erro_interno: "Falha no servidor da Bloxen."
+};
+
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+let playerId = ler("playerId");
+if (!playerId) {
+  // randomUUID só existe em https ou localhost, por isso a alternativa
+  playerId = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  guardar("playerId", playerId);
+}
+
+async function chamar(caminho, opcoes = {}) {
+  const r = await fetch(API + caminho, {
+    ...opcoes,
+    headers: { "X-API-Key": CHAVE, ...(opcoes.body ? { "Content-Type": "application/json" } : {}) }
+  });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const erro = new Error(ERROS[dados.error] || "Erro " + r.status);
+    erro.codigo = dados.error;
+    throw erro;
+  }
+  return dados;
+}
+
+async function enviar(name, score) {
+  const opcoes = { method: "POST", body: JSON.stringify({ playerId, name, score }) };
+  try {
+    return await chamar("/submit", opcoes);
+  } catch (e) {
+    if (e.codigo !== "muitos_envios") throw e;
+    await new Promise(ok => setTimeout(ok, 5200));  // limite: 1 envio a cada 5 s
+    return chamar("/submit", opcoes);
+  }
+}
+
+// ===== TELA =====
+const $ = id => document.getElementById(id);
+const tela = $("tela"), ctx = tela.getContext("2d");
+let L = 360, A = 640;
+
+function ajustar() {
+  const dpr = window.devicePixelRatio || 1;
+  A = L * tela.clientHeight / tela.clientWidth;
+  tela.width = tela.clientWidth * dpr;
+  tela.height = tela.clientHeight * dpr;
+  ctx.setTransform(tela.width / L, 0, 0, tela.width / L, 0, 0);
+}
+addEventListener("resize", ajustar);
+
+async function mostrarRanking() {
+  const lista = $("ranking");
+  try {
+    const { entries } = await chamar("?limit=10");
+    lista.replaceChildren(...entries.map(e => {
+      const li = document.createElement("li");
+      if (e.playerId === playerId) li.className = "eu";
+      for (const texto of [e.rank + "º", e.name, e.score]) {
+        const s = document.createElement("span");
+        s.textContent = texto;  // textContent evita que um nome injete HTML
+        li.append(s);
+      }
+      if (e.rank <= 3) {
+        const m = document.createElement("span");
+        m.className = "medalha";
+        m.style.background = ["#ffd45a", "#cfd8e6", "#e09a62"][e.rank - 1];
+        m.textContent = e.rank;
+        li.firstChild.replaceChildren(m);
+      }
+      return li;
+    }));
+    if (!entries.length) lista.textContent = "Ninguém pontuou ainda. Seja o primeiro!";
+  } catch (e) {
+    lista.textContent = "Não deu para carregar o ranking: " + e.message;
+  }
+}
+
+// ===== JOGO =====
+const H = 30;
+const sprite = src => Object.assign(new Image(), { src });
+const IMG = { astro: sprite("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjEwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQyMCI+PHBhdGggZD0iTTc4IDEyNFE1MiAxMzAgNDIgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNDE5NWMiIHN0cm9rZS13aWR0aD0iMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03OCAxMjRRNTIgMTMwIDQyIDE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTI2IDEyMFExNTQgMTEyIDE2OCA4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTQxOTVjIiBzdHJva2Utd2lkdGg9IjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTI2IDEyMFExNTQgMTEyIDE2OCA4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODggMTU4TDcwIDE4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTQxOTVjIiBzdHJva2Utd2lkdGg9IjM5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODggMTU4TDcwIDE4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTE4IDE1OFExNDAgMTY2IDE0NiAxODIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MTk1YyIgc3Ryb2tlLXdpZHRoPSIzOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExOCAxNThRMTQwIDE2NiAxNDYgMTgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMzAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHN0cm9rZT0iIzE0MTk1YyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI1NiIgeT0iMTAwIiB3aWR0aD0iMzAiIGhlaWdodD0iNTYiIHJ4PSIxMiIgZmlsbD0iIzRhN2RmZiIvPjxyZWN0IHg9IjcwIiB5PSIxMDIiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2OCIgcng9IjI2IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iODgiIHk9IjEyNiIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIwIiByeD0iNiIgZmlsbD0iI2ZmNGQ1ZSIvPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjY4IiByPSI1MiIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSIxMDgiIGN5PSI2OCIgcng9IjM3IiByeT0iMzQiIGZpbGw9IiMxMjFjNmIiLz48L2c+PHBhdGggZD0iTTYyIDQ4UTc0IDI4IDk2IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNjZmUwZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjEyNCIgY3k9IjUzIiByeD0iMTEiIHJ5PSI4IiBmaWxsPSIjMzVkOGZmIi8+PGNpcmNsZSBjeD0iMTI3IiBjeT0iNTAiIHI9IjMuNSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjkxIiBjeT0iODQiIHI9IjQiIGZpbGw9IiM0YTdkZmYiLz48L3N2Zz4="),
+              roxo: sprite("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTQiIGZpbGw9IiNiMDRkZjAiIHN0cm9rZT0iIzE0MTk1YyIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGcgZmlsbD0iIzgzMzBjOCI+PGNpcmNsZSBjeD0iNDIiIGN5PSI0MiIgcj0iMTMiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjU2IiByPSIxMCIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iODIiIHI9IjE1Ii8+PGNpcmNsZSBjeD0iODQiIGN5PSI4OCIgcj0iNiIvPjwvZz48cGF0aCBkPSJNMjIgNDRRMzQgMTggNjIgMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzYWRmZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4="),
+              saturno: sprite("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgMTYwIiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjMyMCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDExMCA4MCkiPjxlbGxpcHNlIGN4PSIxMTAiIGN5PSI4MCIgcng9IjEwMCIgcnk9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNDE5NWMiIHN0cm9rZS13aWR0aD0iMjAiLz48ZWxsaXBzZSBjeD0iMTEwIiBjeT0iODAiIHJ4PSIxMDAiIHJ5PSIyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkODRkIiBzdHJva2Utd2lkdGg9IjExIi8+PGNpcmNsZSBjeD0iMTEwIiBjeT0iODAiIHI9IjU2IiBmaWxsPSIjZmY5MjI2IiBzdHJva2U9IiMxNDE5NWMiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik02MiA2MFExMTAgNzYgMTYyIDYyTTU2IDkyUTExMCAxMTAgMTY0IDk0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlODYzMWMiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NiA0OFE5MCAzNCAxMDggMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZDA4YSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAgODBBMTAwIDI4IDAgMCAwIDIxMCA4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTQxOTVjIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAgODBBMTAwIDI4IDAgMCAwIDIxMCA4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkODRkIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+PC9zdmc+") };
+let particulas = [], combo = 0, tremor = 0, audio;
+let mudo = ler("mudo") === "1";
+const estrelas = Array.from({ length: 60 }, () => ({ x: Math.random() * L, y: Math.random() * 900, r: Math.random() * 1.6 + .4 }));
+// frente, topo e lado de cada cor, na ordem da capa
+const CORES = [["#ff3d68","#ff8aa0","#c41f55"], ["#ff7a1a","#ffab55","#d25200"], ["#ffc41f","#ffe268","#dc8f00"],
+               ["#5be01f","#a2f76a","#2fa80c"], ["#1fd8ea","#8bf4fb","#0a9cc4"], ["#2f8cff","#7cc0ff","#1558cc"],
+               ["#9a55ff","#c79bff","#6a2bd0"]];
+const cor = (n, parte = 0) => CORES[n % CORES.length][parte];
+
+function tocar(freq, tempo = .12, tipo = "triangle") {
+  if (mudo) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = tipo;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(.15, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + tempo);
+    o.connect(g).connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + tempo);
+  } catch (e) {}
+}
+
+function explodir(x, nivel, qtd) {
+  for (let i = 0; i < qtd; i++)
+    particulas.push({ x: x + Math.random() * 40 - 20, nivel, dy: 0, vx: Math.random() * 260 - 130,
+                      vy: -Math.random() * 220, vida: 1, cor: cor(nivel + i, 1) });
+}
+let blocos, atual, restos, pontos, camera, jogando = false;
+
+function reiniciar() {
+  blocos = [{ x: 80, w: 200 }];
+  restos = [];
+  particulas = [];
+  combo = 0;
+  tremor = 0;
+  $("combo").textContent = "";
+  pontos = 0;
+  camera = 0;
+  altura = 0;
+  novoBloco();
+  $("placar").textContent = 0;
+}
+
+function novoBloco() {
+  const w = blocos[blocos.length - 1].w;
+  const daEsquerda = blocos.length % 2 === 1;
+  atual = { x: daEsquerda ? 0 : L - w, w, dir: daEsquerda ? 1 : -1 };
+}
+
+function soltar() {
+  const base = blocos[blocos.length - 1];
+  const esq = Math.max(atual.x, base.x);
+  const dir = Math.min(atual.x + atual.w, base.x + base.w);
+  const sobra = dir - esq;
+  const nivel = blocos.length;
+
+  if (sobra <= 0) {
+    restos.push({ x: atual.x, w: atual.w, nivel, queda: 0 });
+    atual = null;
+    tremor = 14;
+    tocar(110, .5, "sawtooth");
+    $("combo").textContent = "";
+    fim();
+    return;
+  }
+
+  if (Math.abs(atual.x - base.x) < 4) {          // encaixe perfeito: não corta
+    blocos.push({ x: base.x, w: base.w });
+    combo++;
+    explodir(base.x + base.w / 2, nivel, 24);
+    tocar(440 * Math.pow(2, Math.min(combo, 12) / 12), .25);
+    $("combo").textContent = "PERFEITO!" + (combo > 1 ? " x" + combo : "");
+  } else {
+    combo = 0;
+    tremor = 4;
+    tocar(220);
+    $("combo").textContent = "";
+    blocos.push({ x: esq, w: sobra });
+    restos.push({ x: atual.x < base.x ? atual.x : dir, w: atual.w - sobra, nivel, queda: 0 });
+  }
+  $("placar").textContent = ++pontos;
+  $("placar").classList.remove("pulo");
+  void $("placar").offsetWidth;  // reinicia a animação
+  $("placar").classList.add("pulo");
+  novoBloco();
+}
+
+async function fim() {
+  jogando = false;
+  const botao = $("jogar"), status = $("status");
+  botao.disabled = true;
+  await new Promise(ok => setTimeout(ok, 600));
+  $("menu").hidden = false;
+  $("dica").textContent = "Fim de jogo! Você fez " + pontos + " ponto(s).";
+  botao.textContent = "Jogar de novo";
+  botao.disabled = false;
+
+  if (pontos > 0) {
+    status.textContent = "Enviando pontuação...";
+    const partida = pontos;
+    try {
+      const r = await enviar($("nome").value.trim() || "Anônimo", partida);
+      status.textContent = (r.improved ? "Novo recorde! " : "Seu recorde: " + r.best + ". ")
+        + "Posição: " + r.rank + "º";
+    } catch (e) {
+      status.textContent = "Não foi possível enviar: " + e.message;
+    }
+  }
+  mostrarRanking();
+}
+
+function comecar() {
+  guardar("nome", $("nome").value.trim());
+  $("status").textContent = "";
+  $("menu").hidden = true;
+  $("jogar").blur();
+  reiniciar();
+  jogando = true;
+}
+
+function desenharBloco(x, y, w, nivel) {
+  const P = 11, h = H;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#17123a";
+  ctx.lineWidth = 2.5;
+  const face = (tinta, pontos) => {
+    ctx.fillStyle = tinta;
+    ctx.beginPath();
+    pontos.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  };
+  face(cor(nivel, 1), [[x, y], [x + P, y - P], [x + w + P, y - P], [x + w, y]]);
+  face(cor(nivel, 2), [[x + w, y], [x + w + P, y - P], [x + w + P, y + h - P], [x + w, y + h]]);
+  face(cor(nivel), [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  if (w > 16) {  // brilho
+    ctx.fillStyle = "#ffffff70";
+    ctx.fillRect(x + 6, y + 4, w - 12, 4);
+    ctx.fillRect(x + 6, y + 11, 4, 4);
+  }
+  for (let px = x + 10; px + 22 < x + w + 4; px += 34) {  // pinos
+    ctx.fillStyle = cor(nivel);
+    ctx.beginPath();
+    ctx.ellipse(px + 11, y - 5, 11, 4, 0, 0, Math.PI);
+    ctx.lineTo(px, y - 11);
+    ctx.ellipse(px + 11, y - 11, 11, 4, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    elipse(px + 11, y - 11, 11, 4, cor(nivel, 1));
+    ctx.stroke();
+  }
+}
+
+// cor do céu por altura: [andar, topo, base]
+const CEUS = [[0,[10,20,110],[40,130,255]], [15,[10,16,92],[50,80,220]],
+              [30,[7,10,66],[35,35,150]], [50,[14,5,52],[70,25,140]], [70,[3,2,24],[30,10,80]]];
+const ZONAS = [[5,"CÉU ABERTO"], [15,"ESTRATOSFERA"], [25,"ESPAÇO"], [38,"PLANETAS"], [55,"O INFINITO"]];
+let altura = 0, zonaAtual = "";
+
+const entre = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`;
+// aparece de "de" até "ate" andares, com transição suave
+const forca = (de, ate) => Math.max(0, Math.min(1, (altura - de) / 4, (ate - altura) / 4));
+const volta = (v, max) => ((v % max) + max) % max;
+
+function elipse(x, y, rx, ry, cheio, giro = 0) {
+  ctx.fillStyle = cheio;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, giro, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function passaro(x, y, tam, asa) {
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - tam, y - asa);
+  ctx.quadraticCurveTo(x - tam / 2, y - tam / 2, x, y);
+  ctx.quadraticCurveTo(x + tam / 2, y - tam / 2, x + tam, y - asa);
+  ctx.stroke();
+}
+
+function estrelinha(x, y, r) {
+  ctx.fillStyle = "#ffd92e";
+  ctx.strokeStyle = "#e88a00";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const ang = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r * .48 : r;
+    ctx.lineTo(x + Math.cos(ang) * d, y + Math.sin(ang) * d);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function figura(img, x, y, largura, giro = 0) {
+  if (!img.complete || !img.width) return;
+  const alt = largura * img.height / img.width;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(giro);
+  ctx.drawImage(img, -largura / 2, -alt / 2, largura, alt);
+  ctx.restore();
+}
+
+function nuvem(x, y) {
+  for (const [dx, dy, r] of [[-26, 4, 15], [0, -6, 24], [27, 3, 17]]) elipse(x + dx, y + dy, r, r, "#dbe9ff");
+  for (const [dx, dy, r] of [[-25, 1, 13], [0, -10, 20], [26, 0, 14]]) elipse(x + dx, y + dy, r, r, "#fff");
+  ctx.fillStyle = "#dbe9ff";
+  ctx.fillRect(x - 30, y + 4, 62, 15);
+}
+function desenharFundo(t, dt) {
+  altura += (blocos.length - 1 - altura) * Math.min(1, dt * 3);
+
+  let i = CEUS.findIndex(c => c[0] > altura);
+  if (i < 0) i = CEUS.length - 1;
+  const [n1, t1, b1] = CEUS[Math.max(0, i - 1)], [n2, t2, b2] = CEUS[i];
+  const k = n2 > n1 ? Math.min(1, (altura - n1) / (n2 - n1)) : 0;
+  const g = ctx.createLinearGradient(0, 0, 0, A);
+  g.addColorStop(0, entre(t1, t2, k));
+  g.addColorStop(1, entre(b1, b2, k));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, L, A);
+
+  // estrelas
+  estrelas.forEach((e, n) => {
+    const y = volta(e.y + camera * .2, A);
+    elipse(e.x, y, e.r, e.r, "#bcd4ff");
+    if (n % 9 === 0) estrelinha(e.x, y, 7 + Math.sin(t * 2 + n) * 1.5);
+  });
+
+  // cidade e chão
+  const chao = A - 40 + camera * .7;
+  if (chao < A + 200) {
+    ctx.strokeStyle = "#0c0f4a";
+    ctx.lineWidth = 3;
+    for (let n = 0; n < 9; n++) {
+      const h = 55 + (n * 47) % 95, x = n * 42 - 6;
+      ctx.fillStyle = n % 2 ? "#1b2486" : "#141a6b";
+      ctx.fillRect(x, chao - h, 34, h + 200);
+      ctx.strokeRect(x, chao - h, 34, h + 200);
+      ctx.fillStyle = "#ffd338";
+      for (let j = 10; j < h - 8; j += 20) { ctx.fillRect(x + 7, chao - h + j, 7, 10); ctx.fillRect(x + 20, chao - h + j, 7, 10); }
+    }
+    elipse(L * .5, chao + 120, L * 1.1, 130, "#6a3fe0");
+    elipse(L * .5, chao + 128, L * 1.05, 126, "#43209e");
+    for (const [x, y, r] of [[8, 14, 26], [36, 24, 18], [L - 12, 16, 30]]) elipse(x, chao + y, r, r * .8, "#35188a");
+  }
+
+  // nuvens e pássaros
+  ctx.globalAlpha = forca(-5, 19);
+  for (let n = 0; n < 4; n++)
+    nuvem(volta(n * 130 + t * (8 + n * 3), L + 140) - 70, volta(n * 190 + 200 + camera * .45, A));
+  ctx.globalAlpha = forca(2, 20);
+  for (let n = 0; n < 6; n++) {
+    const x = volta(n * 34 + (n % 2) * 60 + t * 45, L + 160) - 60;
+    passaro(x, A * .28 + (n % 3) * 26 + Math.sin(t * 2 + n) * 8, 9, Math.sin(t * 8 + n) * 6);
+  }
+
+  // satélite e astronautas
+  ctx.globalAlpha = forca(18, 40);
+  const sx = volta(t * 18, L + 100) - 50, sy = A * .2;
+  ctx.fillStyle = "#4f8ee8";
+  ctx.fillRect(sx - 30, sy - 6, 20, 12); ctx.fillRect(sx + 10, sy - 6, 20, 12);
+  ctx.fillStyle = "#cfd8e6";
+  ctx.fillRect(sx - 10, sy - 2, 20, 4); ctx.fillRect(sx - 6, sy - 9, 12, 18);
+  ctx.globalAlpha = forca(24, 999);
+  figura(IMG.astro, 62 + Math.sin(t * .5) * 24, A * .34 + Math.sin(t * .9) * 18, 92, Math.sin(t * .4) * .35);
+
+  // planetas
+  ctx.globalAlpha = forca(30, 999);
+  figura(IMG.saturno, L - 70, A * .24 + Math.sin(t * .3) * 6, 120);
+  ctx.globalAlpha = forca(38, 999);
+  figura(IMG.roxo, 56, A * .57 + Math.cos(t * .4) * 6, 62);
+
+  // galáxia e infinito
+  if (altura > 50) {
+    ctx.globalAlpha = forca(52, 999);
+    for (let n = 0; n < 140; n++) {
+      const r = n * 1.1, ang = n * .28 + t * .12;
+      elipse(L / 2 + Math.cos(ang) * r, A * .38 + Math.sin(ang) * r * .45, 1.6, 1.6, n % 2 ? "#c9a6ff" : "#7fe9ff");
+    }
+    for (let n = 0; n < 90; n++) {  // ponto que percorre o símbolo do infinito
+      const u = t * 1.2 - n * .045, d = 1 + Math.sin(u) ** 2;
+      ctx.globalAlpha = forca(52, 999) * (1 - n / 90);
+      elipse(L / 2 + 110 * Math.cos(u) / d, A * .27 + 110 * Math.sin(u) * Math.cos(u) / d, 3.5, 3.5, "#fff");
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  const zona = ZONAS.filter(z => blocos.length - 1 >= z[0]).pop()?.[1] || "";
+  if (zona !== zonaAtual) {
+    zonaAtual = zona;
+    $("zona").textContent = zona;
+    $("zona").classList.remove("mostrar");
+    void $("zona").offsetWidth;
+    if (zona) $("zona").classList.add("mostrar");
+  }
+}
+
+let antes = 0;
+function loop(agora) {
+  const dt = Math.min((agora - antes) / 1000, 0.05);
+  antes = agora;
+
+  if (jogando && atual) {
+    const vel = Math.min(150 + pontos * 7, 420);
+    atual.x += atual.dir * vel * dt;
+    if (atual.x <= 0) { atual.x = 0; atual.dir = 1; }
+    if (atual.x + atual.w >= L) { atual.x = L - atual.w; atual.dir = -1; }
+  }
+
+  const alvo = Math.max(0, blocos.length * H - A * 0.45);
+  camera += (alvo - camera) * Math.min(1, dt * 8);
+  const y = nivel => A - 70 - nivel * H + camera;
+
+  desenharFundo(agora / 1000, dt);
+  ctx.save();
+  tremor *= Math.pow(.001, dt);
+  ctx.translate((Math.random() - .5) * tremor, (Math.random() - .5) * tremor);
+
+  blocos.forEach((b, i) => { if (y(i) < A + H) desenharBloco(b.x, y(i), b.w, i); });
+  if (atual) desenharBloco(atual.x, y(blocos.length), atual.w, blocos.length);
+
+  restos.forEach(r => {
+    r.queda += 500 * dt;
+    r.y = (r.y || 0) + r.queda * dt;
+    desenharBloco(r.x, y(r.nivel) + r.y, r.w, r.nivel);
+  });
+  restos = restos.filter(r => y(r.nivel) + r.y < A + H);
+
+  particulas.forEach(p => {
+    p.vy += 500 * dt;
+    p.x += p.vx * dt;
+    p.dy += p.vy * dt;
+    p.vida -= dt * 1.4;
+    ctx.globalAlpha = Math.max(0, p.vida);
+    ctx.fillStyle = p.cor;
+    ctx.fillRect(p.x, y(p.nivel) + p.dy, 6, 6);
+  });
+  ctx.globalAlpha = 1;
+  particulas = particulas.filter(p => p.vida > 0);
+  ctx.restore();
+
+  requestAnimationFrame(loop);
+}
+
+// ===== CONTROLES =====
+tela.addEventListener("pointerdown", e => { e.preventDefault(); if (jogando) soltar(); });
+addEventListener("keydown", e => {
+  if (e.code === "Space" && jogando) { e.preventDefault(); if (!e.repeat) soltar(); }
+});
+$("jogar").addEventListener("click", comecar);
+$("nome").addEventListener("keydown", e => { if (e.key === "Enter" && !$("jogar").disabled) comecar(); });
+
+function iconeSom() {
+  $("som").innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/>'
+    + (mudo ? '<path d="m17 9 5 6M22 9l-5 6"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>') + '</svg>';
+}
+iconeSom();
+$("som").addEventListener("click", () => {
+  mudo = !mudo;
+  guardar("mudo", mudo ? "1" : "0");
+  iconeSom();
+  $("som").blur();
+});
+$("nome").value = ler("nome") || "";
+ajustar();
+reiniciar();
+requestAnimationFrame(loop);
+mostrarRanking();
+</script>
+</body>
+</html>
