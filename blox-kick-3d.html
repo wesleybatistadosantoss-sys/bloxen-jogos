@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Blox Kick 3D: Falta Perfeita | Bloxen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238b2cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322064d%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22o%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23ff5a1f%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffd23f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23f%29%22/%3E%3Cpath%20d%3D%22M66%20250V96h380v154%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2220%22/%3E%3Cpath%20d%3D%22M130%2096v150M194%2096v150M258%2096v150M322%2096v150M386%2096v150M66%20146h380M66%20196h380%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.25%22%20stroke-width%3D%226%22/%3E%3Cpath%20d%3D%22M40%20452C120%20440%20130%20280%20300%20220%22%20fill%3D%22none%22%20stroke%3D%22url%28%23o%29%22%20stroke-width%3D%2264%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22212%22%20r%3D%22106%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M330%20168l42%2024v44l-42%2024-42-24v-44z%22%20fill%3D%22%233a0f8f%22/%3E%3Cpath%20d%3D%22M330%20108v60M372%20192l50-28M372%20236l48%2030M288%20236l-48%2030M288%20192l-50-28M330%20260v56%22%20stroke%3D%22%233a0f8f%22%20stroke-width%3D%2212%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22462%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2292%22%20fill%3D%22%23fff%22%20stroke%3D%22%2322064d%22%20stroke-width%3D%2214%22%20paint-order%3D%22stroke%22%3EKICK%203D%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Cobre faltas em 3D: arraste para chutar, curve a bola, vença a barreira e o goleiro e suba no ranking.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07020f;color:#f3efff;font-family:system-ui,sans-serif}
+html,body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tela{position:fixed;inset:0;overflow:auto;display:flex;background:radial-gradient(circle at 50% 30%,#3a0f6f66,#07020fcc 80%);padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.tela[hidden]{display:none}
+.cx{margin:auto;width:min(360px,100%);text-align:center}
+.cubo{font-size:3.6rem;margin:0;color:#ffc629}
+h1{margin:0 0 6px;font:italic 900 clamp(2.4rem,12vw,3.6rem)/.95 system-ui;background:linear-gradient(90deg,#ff5a1f,#ffc629);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a0f8f)}
+input,button{box-sizing:border-box;width:100%;margin-top:10px;padding:14px;font:800 1rem system-ui;border:2px solid #7c4dff;background:#12052b;color:inherit;text-align:center}
+button{cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.pri{animation:pulsa 1.1s ease-in-out infinite;font-size:1.3rem;border:0;background:linear-gradient(90deg,#ff5a1f,#ffc629);color:#1a0730}
+ol{text-align:left;padding:0;list-style:none}
+li{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid #fff2}
+li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+p{color:#fff}
+@keyframes pulsa{50%{transform:scale(1.05)}}
+.icone{width:120px;height:120px;border-radius:50%;box-shadow:0 14px 34px #0009;animation:boia 2.4s ease-in-out infinite}
+@keyframes boia{50%{transform:translateY(-10px) rotate(14deg)}}
+.trio svg{display:block;width:26px;height:26px;margin:0 auto 4px;fill:none;stroke:#ffc629;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu h1{margin:14px 0 0;font-size:clamp(2.3rem,11vw,3.2rem);background:none;color:#fff;text-shadow:0 3px 0 #3a0f8f,0 6px 0 #1a0730}
+#menu h1 span{color:#ffc629}
+#menu h1 em{color:#ff5a1f}
+.sub{margin:6px 0 14px;font-weight:900;letter-spacing:.45em;font-size:.8rem;color:#d7c6ff}
+.stats{display:flex;gap:10px}
+.stats div{flex:1;padding:8px;border-radius:14px;background:#0008;font-size:.7rem;letter-spacing:.12em;color:#b9a7ff}
+.stats strong{display:block;font-size:1.4rem;color:#fff;letter-spacing:0}
+#menu input{border-radius:14px;border-width:1px}
+#menu button{clip-path:none;border-radius:16px}
+#menu .pri{margin-top:14px;font-size:1.6rem;padding:17px;border-radius:40px;box-shadow:0 6px 0 #a8330a}
+.trio{display:flex;gap:10px;margin-top:8px}
+.trio button{flex:1;padding:10px 4px;font-size:.72rem;border-width:1px}
+.trio b{display:block;font-size:1.5rem}
+.dica{font-size:.8rem;opacity:.8}
+.by{margin:-8px 0 14px;font-size:.95rem;font-style:italic;color:#d7c6ff}
+.by b{color:#ffc629}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="tela" id="menu"><div class="cx">
+<svg class="icone" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" fill="#fff"/><path fill="#3a0f8f" d="M-3.3-3.3h6.6v6.6h-6.6zM-8.8-1.65h3.3v3.3h-3.3zM5.5-1.65h3.3v3.3h-3.3z"/></svg>
+<h1><span>BLOX</span> KICK <em>3D</em></h1>
+<p class="sub">FALTA PERFEITA</p>
+<p class="by">by <b>Bloxen</b></p>
+<div class="stats" id="recorde"></div>
+<input id="nome" maxlength="24" placeholder="Seu nome no ranking">
+<button class="pri" id="jogar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4l13 8-13 8z"/></svg> JOGAR</button>
+<div class="trio"><button id="verRank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 3 4M17 6h3v1a4 4 0 0 1-3 4M12 15v4M8 20h8"/></svg>Ranking</button><button id="bGuia"></button><button id="bSom"></button></div>
+<p class="dica">Deslize para chutar · deslize de novo para curvar</p>
+</div></div>
+<div class="tela" id="rank" hidden><div class="cx">
+<h2 id="titulo">Ranking</h2>
+<p id="aviso"></p>
+<ol id="lista"></ol>
+<button class="pri" id="denovo">JOGAR</button>
+<button id="voltar">MENU</button>
+</div></div>
+<script>
+const API = "https://bloxen.com.br/v1/leaderboards/blox-kick-3d";
+const KEY = "bx_pub_d00cfe60b09daec80fe598e611102ae9";
+const $ = (i) => document.getElementById(i);
+const cv = $("c"), g = cv.getContext("2d");
+let W, H, F, S, jogando = false, traco = null, voo = null, msg = "", msgAte = 0;
+
+const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const uid = ler("gc_id") || "gc_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+gravar("gc_id", uid);
+$("nome").value = ler("gc_nome") || "";
+
+function tamanho() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  F = Math.min(W * 2.7, H * 1.5);
+}
+addEventListener("resize", tamanho); tamanho();
+
+/* cada gol sobe um nível: gol livre, depois goleiro, depois barreira */
+function falta(n) {
+  const D = Math.min(16 + (n - 1) * 1.2, 30);
+  const bx = n < 2 ? 0 : (Math.random() - .5) * Math.min(n * 1.6, 14);
+  return {
+    D, bx, goleiro: n >= 3,
+    ax: (Math.random() < .5 ? -1 : 1) * (1.6 + Math.random() * 1.4), ay: .6 + Math.random() * 1.2,
+    barreira: n >= 5 ? Math.min(2 + Math.floor((n - 5) / 2), 5) : 0,
+    wz: D - Math.min(9.15, D * .55)
+  };
+}
+let sub = "", guia = ler("gc_guia") !== "0", mudo = ler("gc_mudo") === "1", festa = 0, tremor = 0, confete = [], audio, nivel = 1, pontos = 0, vidas = 3, seq = 0, f = falta(1);
+
+/* câmera atrás da bola, olhando para o gol */
+function onda(x) {
+  const r = (festa - performance.now()) / 1500;
+  return r > 0 && voo ? Math.max(0, 1 - Math.abs(x - voo.Tx - voo.E)) * r * Math.abs(Math.sin(r * 18)) : 0;
+}
+function proj(x, y, z) {
+  const cz = f.D + 7, a = Math.atan2(f.bx, cz), dx = x - f.bx * (cz / f.D), dz = cz - z;
+  const rx = dx * Math.cos(a) + dz * Math.sin(a);
+  const rz = Math.max(.6, dz * Math.cos(a) - dx * Math.sin(a));
+  return [W / 2 + rx * F / rz, H * .36 + (2.8 - y) * F / rz, F / rz];
+}
+function poli(cor, pts) {
+  g.fillStyle = cor; g.beginPath();
+  pts.forEach((p, i) => { const q = proj(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); });
+  g.fill();
+}
+function linha(cor, larg, pts) {
+  g.strokeStyle = cor; g.lineWidth = larg; g.beginPath();
+  pts.forEach((p, i) => { const q = proj(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); });
+  g.stroke();
+}
+function cubo(x, y, z, l, h, cor) {
+  const a = proj(x - l / 2, y + h, z), s = a[2], w = l * s, t = h * s, e = w * .16;
+  g.fillStyle = cor; g.fillRect(a[0], a[1], w, t);
+  g.fillStyle = "#fff4"; g.fillRect(a[0], a[1], w, e);
+  g.fillStyle = "#0005"; g.fillRect(a[0] + w - e, a[1], e, t);
+}
+
+/* goleiro: o desenho usa o mesmo corpo que faz a defesa */
+function goleirao() {
+  const k = voo ? voo.gk : { x: 0, y: 1 + Math.abs(Math.sin(performance.now() / 220)) * .08, ang: 0, p: 0 };
+  const [px, py, m] = proj(k.x, k.y, .2);
+  const membro = (cor, larg, x1, y1, x2, y2) => {
+    g.strokeStyle = cor; g.lineWidth = larg; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  };
+  const bola = (cor, x, y, r) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  g.save(); g.translate(px, py); g.rotate(k.ang); g.scale(m, -m); g.lineCap = "round";
+  for (const l of [-1, 1]) {
+    membro("#c98d62", .2, l * .16, -.25, l * (.32 - k.p * .12), -.82);
+    membro("#111", .2, l * (.32 - k.p * .12), -.86, l * (.42 - k.p * .12), -.9);
+    const mx = l * (.85 - .66 * k.p), my = .25 + .95 * k.p;
+    membro("#ffc629", .18, l * .26, .32, mx, my);
+    bola("#fff", mx, my, .17);
+  }
+  g.fillStyle = "#ffc629"; g.fillRect(-.32, -.25, .64, .68);
+  g.fillStyle = "#1a0730"; g.fillRect(-.32, -.4, .64, .2);
+  bola("#c98d62", 0, .66, .24); bola("#2b1408", 0, .82, .15);
+  const olha = Math.max(-.03, Math.min(.03, (posBola(voo ? voo.t : 0)[0] - k.x) * .02));
+  for (const l of [-1, 1]) { bola("#fff", l * .09, .68, .07); bola("#000", l * .09 + olha, .68, .035); }
+  bola("#3b0d0d", 0, .55, k.p > .2 ? .06 : .025);
+  g.restore();
+}
+/* escolhe um canto e se compromete: pode errar o lado */
+function escolher() {
+  const acerta = Math.random() < Math.min(.4 + nivel * .03, .75);
+  const hx = acerta ? voo.Tx + (Math.random() - .5) * 1.8 : (Math.random() - .5) * 6;
+  const hy = acerta ? voo.Ty + (Math.random() - .5) : .3 + Math.random() * 1.8;
+  const x = Math.max(-3.2, Math.min(3.2, hx)), ang = Math.max(-1.45, Math.min(1.45, x / 1.7));
+  return { x: x - Math.sin(ang) * 1.1, y: Math.max(.4, Math.min(1.6, hy - Math.cos(ang) * 1.1)), ang };
+}
+function defendeu(x, y) {
+  const k = voo.gk, ax = Math.sin(k.ang), ay = Math.cos(k.ang);
+  const n = Math.max(-.85, Math.min(1.25, (x - k.x) * ax + (y - k.y) * ay));
+  return Math.hypot(x - k.x - ax * n, y - k.y - ay * n) < .45;
+}
+/* jogadores da barreira: pulam quando o chute sai */
+function pulo(i) {
+  if (!voo) return 0;
+  const p = (voo.t * voo.dur - .12 - (i % 2) * .05) / .65;
+  return p > 0 && p < 1 ? Math.sin(p * Math.PI) * voo.salto : 0;
+}
+function zagueiro(i) {
+  const h = pulo(i), alto = h > .05, [px, py, m] = proj(muroX(i), h, f.wz);
+  const [sx, sy] = proj(muroX(i), 0, f.wz);
+  g.fillStyle = "#0005"; g.beginPath(); g.ellipse(sx, sy, m * .32, m * .08, 0, 0, 7); g.fill();
+  const membro = (cor, larg, x1, y1, x2, y2) => {
+    g.strokeStyle = cor; g.lineWidth = larg; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  };
+  const bola = (cor, x, y, r) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  g.save(); g.translate(px, py); g.scale(m, -m); g.lineCap = "round";
+  for (const l of [-1, 1]) {
+    const pe = alto ? .28 : .08;
+    membro("#c98d62", .15, l * .12, .72, l * .18, alto ? .42 : .38);
+    membro("#fff", .15, l * .18, alto ? .42 : .38, l * .16, pe);
+    membro("#111", .15, l * .15, pe, l * .23, pe - .03);
+    const mx = alto ? l * .42 : l * .07, my = alto ? 1.75 : .82;
+    membro("#ff5a1f", .13, l * .24, 1.32, mx, my); bola("#c98d62", mx, my, .08);
+  }
+  g.fillStyle = "#ff5a1f"; g.fillRect(-.27, .76, .54, .64);
+  g.fillStyle = "#1a0730"; g.fillRect(-.27, .64, .54, .18);
+  g.fillStyle = "#fff"; g.fillRect(-.27, 1.08, .54, .08);
+  bola("#c98d62", 0, 1.62, .21); bola(i % 2 ? "#2b1408" : "#111", 0, 1.78, .14);
+  for (const l of [-1, 1]) {
+    bola("#fff", l * .08, 1.64, .065); bola("#000", l * .08, 1.63, .032);
+    membro("#2b1408", .03, l * .14, 1.74, l * .03, 1.71);
+  }
+  bola("#3b0d0d", 0, 1.52, alto ? .055 : .025);
+  g.restore();
+}
+function explosao(x, y, cores, n) {
+  for (let i = 0; i < n; i++) confete.push({ x, y, vx: (Math.random() - .5) * 12, vy: -Math.random() * 9, cor: cores[i % cores.length] });
+}
+/* torcida: cada lugar tem um jeito fixo (sentado, pulando, bebendo, fumando) */
+function torcida(topo, base, t, gol) {
+  const linhas = 5, alt = (base - topo) / linhas, u = alt / 30;
+  for (let l = 0; l < linhas; l++) {
+    const chaoL = topo + alt * (l + 1);
+    g.fillStyle = l % 2 ? "#2a1658" : "#351d6b"; g.fillRect(0, chaoL - alt, W, alt);
+    for (let i = 0; i * 19 * u < W + 20; i++) {
+      const n = (i * 37 + l * 91) % 101, tipo = gol ? 1 : n % 7;
+      const x = i * 19 * u + (l % 2) * 9 * u;
+      const salto = tipo === 1 ? Math.abs(Math.sin(t / 130 + n)) * 6 : Math.sin(t / 600 + n) * .6;
+      const y = chaoL - (salto + 2) * u;
+      const rr = (cor, dx, dy, w, h) => { g.fillStyle = cor; g.fillRect(x + dx * u, y + dy * u, w * u, h * u); };
+      const pele = ["#f1c7a0", "#c98d62", "#8a5533"][n % 3];
+      const roupa = ["#ff5a1f", "#ffc629", "#f3efff", "#38e1ff", "#ff4d8d"][n % 5];
+      rr(roupa, -6, -13, 12, 13);
+      rr(pele, -4, -22, 8, 9);
+      rr(n % 2 ? "#2b1408" : "#e0a526", -4.5, -24, 9, 3.5);
+      rr("#111", -2.5, -19, 1.5, 1.5); rr("#111", 1, -19, 1.5, 1.5);
+      if (tipo === 1) {
+        rr(pele, -9, -23, 3, 12); rr(pele, 6, -23, 3, 12);
+        rr("#3b0d0d", -2, -16.5, 4, 3);
+      } else if (tipo === 2) {
+        const gole = Math.sin(t / 900 + n) > .5 ? -7 : 0;
+        rr(pele, 4, -11 + gole, 5, 3);
+        rr("#e11d48", 6, -16 + gole, 4, 6); rr("#fff", 7, -20 + gole, 1, 4);
+      } else if (tipo === 3) {
+        rr("#fff", 2, -15.5, 6, 1.3); rr("#ff7a1a", 8, -15.5, 1.5, 1.3);
+        for (let k = 0; k < 3; k++) {
+          const f2 = ((t / 1400 + k / 3 + n) % 1);
+          g.fillStyle = `rgba(230,230,240,${.55 * (1 - f2)})`; g.beginPath();
+          g.arc(x + (9 + Math.sin(f2 * 6) * 2) * u, y - (16 + f2 * 14) * u, (1 + f2 * 2.5) * u, 0, 7); g.fill();
+        }
+      }
+    }
+    g.fillStyle = "#b9a7ff55"; g.fillRect(0, chaoL - 2, W, 2);
+  }
+}
+/* folhas de grama fixas no campo, balançando com o vento */
+const folhas = Array.from({ length: 2400 }, () => [(Math.random() - .5) * 30, Math.random() ** .6, Math.random()]);
+function grama(t) {
+  for (const [cor, resto] of [["#0b4a2c", 0], ["#2fa467", 1], ["#177a4b", 2]]) {
+    g.strokeStyle = cor; g.lineWidth = 1.6; g.beginPath();
+    for (let i = resto; i < folhas.length; i += 3) {
+      const [x, fz, a] = folhas[i], z = -8 + fz * (f.D + 13);
+      const [px, py, m] = proj(x, 0, z);
+      if (px < -10 || px > W + 10 || py > H + 20) continue;
+      const h = Math.min(24, m * (.08 + a * .1));
+      const vento = Math.sin(t / 420 + x * .8 + z * .5) * h * .45;
+      g.moveTo(px, py); g.quadraticCurveTo(px, py - h * .7, px + vento, py - h);
+    }
+    g.stroke();
+  }
+}
+function cena(bola) {
+  const chao = proj(0, 0, -9)[1], agora = performance.now();
+  const ceu = g.createLinearGradient(0, 0, 0, chao);
+  ceu.addColorStop(0, "#05020f"); ceu.addColorStop(1, "#2a0f5c");
+  g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+  const topo = chao - Math.min(200, H * .25), pula = agora < festa;
+  torcida(topo, chao - 18, agora, pula);
+  g.fillStyle = "#12043055"; g.fillRect(0, topo, W, chao - 18 - topo);
+  for (const x of [W * .08, W * .92]) {
+    g.fillStyle = "#cfd8ff"; g.fillRect(x - 2, topo - 46, 4, 46);
+    g.fillStyle = "#fffbe0"; g.fillRect(x - 18, topo - 58, 36, 14);
+  }
+  g.fillStyle = "#ff5a1f"; g.fillRect(0, chao - 18, W, 18);
+  g.fillStyle = "#fff"; g.font = "italic 900 12px system-ui"; g.textAlign = "center";
+  for (let x = 70; x < W + 70; x += 160) g.fillText("▣ BLOX KICK 3D", x, chao - 5);
+  g.fillStyle = "#11653f"; g.fillRect(0, chao, W, H - chao);
+  for (let z = -10; z < f.D + 2; z += 3)
+    poli((Math.floor(z / 3) & 1) ? "#10603d" : "#146e46", [[-18, 0, z], [18, 0, z], [18, 0, z + 3], [-18, 0, z + 3]]);
+  grama(agora);
+  const luz = g.createLinearGradient(0, chao, 0, H);
+  luz.addColorStop(0, "#7c4dff33"); luz.addColorStop(1, "#00120a55");
+  g.fillStyle = luz; g.fillRect(0, chao, W, H - chao);
+  linha("#fff9", 2, [[-18, 0, 0], [18, 0, 0]]);
+  linha("#fff9", 2, [[-9, 0, 0], [-9, 0, 11], [9, 0, 11], [9, 0, 0]]);
+  linha("#fff7", 2, [[-14, 0, 0], [-14, 0, 16.5], [14, 0, 16.5], [14, 0, 0]]);
+  linha("#fff7", 2, Array.from({ length: 17 }, (_, i) => { const a = .93 + i * (1.28 / 16); return [Math.cos(a) * 9.15, 0, 11 + Math.sin(a) * 9.15]; }));
+  for (let x = -3.66; x <= 3.67; x += .61) linha("#fff5", 1, [[x, 0, -1.6 - onda(x)], [x, 1.2, -1.3 - onda(x) * 1.6], [x, 2.44, -1], [x, 2.44, 0]]);
+  for (let y = 0; y <= 2.45; y += .35) linha("#fff3", 1, [[-3.66, 0, 0], [-3.66, y, -1.2], [3.66, y, -1.2], [3.66, 0, 0]]);
+  linha("#fff", Math.max(3, proj(0, 0, 0)[2] * .12), [[-3.66, 0, 0], [-3.66, 2.44, 0], [3.66, 2.44, 0], [3.66, 0, 0]]);
+  if (jogando) {
+    const [ax, ay, k] = proj(f.ax, f.ay, 0);
+    ["#fff", "#ff2d55", "#fff", "#ff2d55"].forEach((cor, i) => {
+      g.fillStyle = cor; g.beginPath(); g.arc(ax, ay, k * .45 * (1 - i * .24), 0, 7); g.fill();
+    });
+  }
+  if (f.goleiro) goleirao();
+
+  if (voo && voo.acabou && voo.marca) {
+    const q = proj(...voo.marca), pulso = 1 + Math.sin(performance.now() / 90) * .15;
+    g.strokeStyle = voo.gol ? "#4dffb0" : "#ff5c8a"; g.lineWidth = 3;
+    for (const k of [.3, .55]) { g.beginPath(); g.arc(q[0], q[1], q[2] * k * pulso, 0, 7); g.stroke(); }
+    linha(voo.gol ? "#4dffb099" : "#ff5c8a99", 3, Array.from({ length: 25 }, (_, i) => posBola(voo.t * i / 24)));
+  }
+  const barreira = () => {
+    for (let i = 0; i < f.barreira; i++) zagueiro(i);
+  };
+  const atras = bola[2] < f.wz;
+  if (!atras) barreira();
+  const s = proj(bola[0], 0, bola[2]), p = proj(...bola), r = Math.max(7, .24 * p[2]);
+  g.fillStyle = "#0006"; g.beginPath(); g.ellipse(s[0], s[1], r, r * .35, 0, 0, 7); g.fill();
+  if (voo && !voo.acabou) for (let i = 8; i > 0; i--) {
+    const q = proj(...posBola(Math.max(0, voo.t - i * .025)));
+    g.fillStyle = voo.t0 < 1 ? `rgba(56,225,255,${.5 - i * .05})` : `rgba(255,198,41,${.5 - i * .05})`;
+    g.beginPath(); g.arc(q[0], q[1], Math.max(2, .2 * q[2] * (1 - i / 12)), 0, 7); g.fill();
+  }
+  g.save(); g.translate(p[0], p[1]); g.rotate(voo ? voo.t * 14 * (voo.C < 0 ? -1 : 1) : 0);
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = "#3a0f8f"; g.fillRect(-r * .3, -r * .3, r * .6, r * .6);
+  g.fillRect(-r * .8, -r * .15, r * .3, r * .3); g.fillRect(r * .5, -r * .15, r * .3, r * .3);
+  g.restore();
+  if (atras) barreira();
+}
+const muroX = (i) => f.bx * (f.wz / f.D) + (f.bx > 0 ? 1 : -1) * 1.1 + (i - (f.barreira - 1) / 2) * .6;
+
+function som(freq, dur, tipo, para) {
+  if (mudo) return;
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
+    o.type = tipo; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(para, t + dur);
+    v.gain.setValueAtTime(.18, t); v.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(v).connect(audio.destination); o.start(); o.stop(t + dur);
+  } catch (e) {}
+}
+function hud() {
+  confete = confete.filter((c) => c.y < H);
+  for (const c of confete) { c.x += c.vx; c.y += c.vy; c.vy += .25; g.fillStyle = c.cor; g.fillRect(c.x, c.y, 8, 8); }
+  g.textAlign = "left"; g.fillStyle = "#fff"; g.font = "900 26px system-ui";
+  g.fillText(pontos.toLocaleString("pt-BR"), 14, 36);
+  g.font = "700 13px system-ui";
+  g.fillText(`NÍVEL ${nivel} · ${Math.round(f.D)} m`, 14, 56);
+  g.textAlign = "right"; g.fillStyle = "#ffc629"; g.font = "22px system-ui";
+  g.fillText("▣".repeat(vidas) + "□".repeat(3 - vidas), W - 14, 34);
+  if (performance.now() < msgAte) {
+    g.textAlign = "center"; g.font = `italic 900 ${Math.min(34, W / 12)}px system-ui`;
+    g.lineWidth = 7; g.strokeStyle = "#1a0730"; g.strokeText(msg, W / 2, H * .2);
+    g.fillStyle = "#ffc629"; g.fillText(msg, W / 2, H * .2);
+    g.font = "700 14px system-ui"; g.lineWidth = 4; g.strokeText(sub, W / 2, H * .2 + 28); g.fillStyle = "#fff"; g.fillText(sub, W / 2, H * .2 + 28);
+  }
+  if (traco) {
+    g.strokeStyle = "#ffc629cc"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+    traco.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke();
+  }
+}
+
+/* o arrasto define lado, altura, força e efeito */
+function calcular(t) {
+  const a = t[0], b = t[t.length - 1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+  if (dy > -40 || L < 50) return;
+  let desvio = 0;
+  for (const q of t) {
+    const d = ((q.x - a.x) * -dy + (q.y - a.y) * dx) / L;
+    if (Math.abs(d) > Math.abs(desvio)) desvio = d;
+  }
+  const ref = Math.min(W, H), vel = L / Math.max(60, b.t - a.t);
+  return {
+    t: 0, salto: .4, gk: { x: 0, y: 1, ang: 0, p: 0 }, alvoGk: null,
+    Tx: dx / ref * 9,
+    Ty: Math.max(.15, -dy / H * 6 + Math.min(vel, 2.5) * .8 - .8), E: 0, t0: 1,
+    C: Math.max(-4, Math.min(4, desvio / ref * 16)),
+    dur: Math.max(.7, Math.min(1.4, 1.5 - vel * .4))
+  };
+}
+function chutar(t) {
+  const v = calcular(t);
+  if (!v) return;
+  voo = v; voo.salto = .25 + Math.random() * .3;
+  som(160, .15, "triangle", 50);
+  const bp = proj(f.bx, .1, f.D); explosao(bp[0], bp[1], ["#fff", "#9be88f", "#2fc75b"], 18);
+}
+function desenharMira() {
+  if (!guia || voo || !traco || traco.length < 3) return;
+  const v = calcular(traco);
+  if (!v) return;
+  voo = v;
+  for (let i = 1; i <= 12; i++) {
+    const q = proj(...posBola(i * .055));
+    g.fillStyle = `rgba(255,255,255,${.9 - i * .06})`; g.beginPath(); g.arc(q[0], q[1], Math.max(2, q[2] * .08), 0, 7); g.fill();
+  }
+  voo = null;
+}
+/* segundo arrasto, com a bola no ar: muda a direção uma vez */
+function efeito(t) {
+  const dx = t[t.length - 1].x - t[0].x;
+  if (voo.acabou || voo.t0 < 1 || voo.t > .8 || Math.abs(dx) < 25) return;
+  voo.t0 = voo.t; voo.E = Math.max(-2.8, Math.min(2.8, dx / Math.min(W, H) * 7));
+  som(500, .25, "sine", 900);
+}
+function posBola(t) {
+  if (!voo) return [f.bx, .16, f.D];
+  const arco = 4 * t * (1 - t);
+  const e = t > voo.t0 ? voo.E * ((t - voo.t0) / (1 - voo.t0)) ** 2 : 0;
+  return [f.bx + (voo.Tx - f.bx) * t + voo.C * arco + e, .16 + (voo.Ty - .16) * t + arco * .7, f.D * (1 - t)];
+}
+
+function fim(texto, gol, detalhe) {
+  msg = texto; msgAte = performance.now() + 1800;
+  const p = posBola(voo.t);
+  voo.marca = p; voo.gol = !!gol;
+  sub = detalhe || (gol ? "Nível " + (nivel + 1) + " desbloqueado" : "Chances restantes: " + (vidas - 1));
+  voo.acabou = true;
+  if (gol) {
+    festa = performance.now() + 1500; tremor = performance.now() + 350;
+    for (let i = 0; i < 90; i++) confete.push({ x: W / 2, y: H * .3, vx: (Math.random() - .5) * 14, vy: -Math.random() * 10, cor: ["#ff5a1f", "#ffc629", "#38e1ff", "#fff"][i % 4] });
+    som(300, .7, "square", 900);
+  } else som(220, .4, "sawtooth", 60);
+  if (gol) { nivel++; seq++; } else { vidas--; seq = 0; }
+  setTimeout(() => {
+    voo = null;
+    if (!vidas) return encerrar();
+    if (gol) f = falta(nivel);
+  }, 1900);
+}
+function resolver() {
+  const fx = voo.Tx + voo.E, x = Math.abs(fx), y = voo.Ty;
+  if (x > 3.81 || y > 2.59) return fim("PRA FORA!");
+  if (x > 3.51 || y > 2.3) return fim("NA TRAVE!");
+  if (f.goleiro && defendeu(fx, y)) return fim("DEFENDEU!");
+  const gaveta = x > 2.6 && y > 1.6;
+  const alvo = Math.hypot(fx - f.ax, y - f.ay) < .6;
+  const ganho = Math.round(((alvo ? 600 : 100) + x / 3.66 * 150 + y / 2.44 * 100 + (gaveta ? 300 : 0) +
+    Math.abs(voo.C) * 40 + (f.D - 16) * 10) * (1 + Math.min(seq, 10) * .1));
+  pontos += ganho;
+  fim((alvo ? "NO ALVO! +" : gaveta ? "NA GAVETA! +" : "GOL! +") + ganho, true);
+}
+let zoom = 1, fx = 0, fy = 0;
+function camera(dt) {
+  const perto = voo && (voo.t > .4 || voo.acabou);
+  const alvo = perto ? proj(...(voo.marca || posBola(1))) : [W / 2, H * .45];
+  const k = Math.min(1, dt * 5);
+  if (perto && !(voo.marca && voo.marca[2] > 1)) alvo[0] = proj(0, 1.2, 0)[0] * .8 + alvo[0] * .2;
+  zoom += ((perto ? (voo.marca && voo.marca[2] > 1 ? 1.3 : Math.max(1, Math.min(2.1, W * .94 / (7.32 * proj(0, 0, 0)[2])))) : 1) - zoom) * k; fx += (alvo[0] - fx) * k; fy += (alvo[1] - fy) * k;
+  const cx = W / 2, cy = H * .45;
+  const x = Math.max(cx / zoom, Math.min(W - (W - cx) / zoom, fx)), y = Math.max(cy / zoom, Math.min(H - (H - cy) / zoom, fy));
+  g.translate(cx, cy); g.scale(zoom, zoom); g.translate(-x, -y);
+}
+function passo(dt) {
+  if (!voo || voo.acabou) return;
+  const antes = posBola(voo.t)[2];
+  voo.t = Math.min(1, voo.t + dt / voo.dur * (voo.t > .6 ? .45 : 1));
+  const [x, y, z] = posBola(voo.t);
+  if (antes > f.wz && z <= f.wz)
+    for (let i = 0; i < f.barreira; i++)
+      if (Math.abs(x - muroX(i)) < .34 && y > pulo(i) + .1 && y < pulo(i) + 1.95) {
+        const q = proj(x, y, z); explosao(q[0], q[1], ["#fff", "#ff5a1f", "#ffc629"], 30);
+        tremor = performance.now() + 250;
+        return fim("NA BARREIRA!");
+      }
+  const tempo = voo.t * voo.dur - Math.max(.18, .42 - nivel * .02);
+  if (f.goleiro && tempo > 0) {
+    const d = voo.alvoGk || (voo.alvoGk = escolher());
+    const p = Math.min(1, tempo / .45), e = 1 - (1 - p) ** 2;
+    voo.gk = { x: d.x * e, y: 1 + (d.y - 1) * e + Math.sin(p * Math.PI) * .35, ang: d.ang * e, p: e };
+  }
+  if (voo.t >= 1) resolver();
+}
+
+const ponto = (e) => ({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+cv.onpointerdown = (e) => { if (jogando && (!voo || (!voo.acabou && voo.t0 === 1))) { traco = [ponto(e)]; cv.setPointerCapture(e.pointerId); } };
+cv.onpointermove = (e) => { if (traco) traco.push(ponto(e)); };
+cv.onpointerup = (e) => { if (traco) { traco.push(ponto(e)); if (voo) efeito(traco); else chutar(traco); traco = null; } };
+cv.onpointercancel = () => { traco = null; };
+
+let ultimo = 0;
+function laco(agora) {
+  const dt0 = Math.min(.05, Math.max(0, (agora - ultimo) / 1000)); passo(dt0); ultimo = agora;
+  g.save();
+  if (agora < tremor) g.translate((Math.random() - .5) * 10, (Math.random() - .5) * 10);
+  camera(Math.min(.05, dt0));
+  cena(posBola(voo ? voo.t : 0));
+  desenharMira();
+  g.restore();
+  if (jogando) hud();
+  requestAnimationFrame(laco);
+}
+requestAnimationFrame(laco);
+
+function comecar() {
+  gravar("gc_nome", $("nome").value.trim());
+  nivel = 1; pontos = 0; vidas = 3; seq = 0; voo = null; f = falta(1); jogando = true;
+  $("menu").hidden = $("rank").hidden = true;
+  sub = "Segure e veja a mira antes de soltar"; msg = "ARRASTE PARA CHUTAR"; msgAte = performance.now() + 2500;
+}
+async function mostrarRanking(titulo, aviso) {
+  $("menu").hidden = true; $("rank").hidden = false;
+  $("titulo").textContent = titulo; $("aviso").textContent = aviso || "Carregando…";
+  $("lista").replaceChildren();
+  try {
+    const r = await fetch(API + "?limit=10", { headers: { "X-API-Key": KEY } });
+    const d = await r.json();
+    if (!r.ok) throw d.error;
+    $("aviso").textContent = aviso || (d.entries.length ? "" : "Ninguém pontuou ainda.");
+    $("lista").replaceChildren(...d.entries.map((e) => {
+      const li = document.createElement("li");
+      for (const [tag, v] of [["b", e.rank], ["span", e.name], ["strong", e.score.toLocaleString("pt-BR")]]) {
+        const el = document.createElement(tag); el.textContent = v; li.append(el);
+      }
+      return li;
+    }));
+  } catch (e) { $("aviso").textContent = (aviso ? aviso + " " : "") + "Ranking indisponível (" + e + ")."; }
+}
+function menu() {
+  $("recorde").innerHTML = `<div>RECORDE<strong>${Number(ler("gc_rec") || 0).toLocaleString("pt-BR")}</strong></div><div>MELHOR NÍVEL<strong>${Number(ler("gc_niv")) || 1}</strong></div>`;
+  $("bGuia").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Mira: ${guia ? "sim" : "não"}`;
+  $("bSom").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="${mudo ? "M17 9l5 6M22 9l-5 6" : "M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"}"/></svg>Som: ${mudo ? "não" : "sim"}`;
+}
+$("bGuia").onclick = () => { guia = !guia; gravar("gc_guia", guia ? "1" : "0"); menu(); };
+$("bSom").onclick = () => { mudo = !mudo; gravar("gc_mudo", mudo ? "1" : "0"); menu(); };
+menu();
+async function encerrar() {
+  jogando = false;
+  if (pontos > Number(ler("gc_rec") || 0)) gravar("gc_rec", pontos);
+  if (nivel > Number(ler("gc_niv") || 1)) gravar("gc_niv", nivel);
+  menu();
+  const titulo = pontos.toLocaleString("pt-BR") + " pontos";
+  const name = $("nome").value.trim() || "Jogador";
+  let aviso = "";
+  if (pontos > 0) {
+    mostrarRanking(titulo, "Salvando…");
+    try {
+      const r = await fetch(API + "/submit", {
+        method: "POST", headers: { "X-API-Key": KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ playerId: uid, name, score: pontos })
+      });
+      const d = await r.json();
+      if (!r.ok) throw d.error;
+      aviso = (d.improved ? "Novo recorde! " : "Seu recorde: " + d.best + ". ") + "Posição " + d.rank + ".";
+    } catch (e) { aviso = "Não foi possível salvar (" + e + ")."; }
+  }
+  mostrarRanking(titulo, aviso);
+}
+$("jogar").onclick = $("denovo").onclick = comecar;
+$("verRank").onclick = () => mostrarRanking("Ranking");
+$("voltar").onclick = () => { $("rank").hidden = true; $("menu").hidden = false; };
+</script>
+</body>
+</html>
